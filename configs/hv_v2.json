@@ -1,0 +1,6 @@
+{
+  "_note": "Revised HV controller after v1 findings: closes main+ at 97% of pack voltage, staged shutdown with main+ weld check. Illustrative.",
+  "name": "hv_v2_ratio97_weldcheck",
+  "precharge_close_ratio": 0.97,
+  "weld_check": true
+}

@@ -1,0 +1,41 @@
+{
+  "_note": "High-voltage pack-level suite: illustrative ~1,200 V rack (384 series sodium-ion cells at 50% SOC), 2 mF inverter DC link, 100 ohm precharge resistor. Simulated at 1 ms steps. Requirements are illustrative.",
+  "dt_s": 0.001,
+  "plant": {"n_cells": 384, "soc": 0.5, "r_precharge_ohm": 100.0, "c_link_f": 0.002, "r_discharge_ohm": 100.0, "imd_period_s": 1.0, "seed": 3},
+  "cases": [
+    {
+      "id": "HV01", "title": "Normal startup: precharge, then close main contactor",
+      "duration_s": 3.0, "commands": [{"t": 0.1, "cmd": "close"}],
+      "expect": {"no_faults": true, "closed_within_s": 1.5, "max_inrush_a": 30.0, "precharge_relay_open_at_end": true, "closed_at_end": true}
+    },
+    {
+      "id": "HV02", "title": "Precharge into a shorted DC link (10 ohm)",
+      "duration_s": 3.0, "commands": [{"t": 0.1, "cmd": "close"}],
+      "faults": [{"type": "link_short", "ohm": 10.0, "t_start": 0.0}],
+      "expect": {"fault": "PRECHARGE_FAIL", "fault_within_s": 2.1, "main_pos_never_closed": true, "all_open_at_end": true}
+    },
+    {
+      "id": "HV03", "title": "Insulation fault: HV+ to chassis drops to 50 kohm while running",
+      "duration_s": 8.0, "commands": [{"t": 0.1, "cmd": "close"}],
+      "faults": [{"type": "iso_pos", "ohm": 50e3, "t_start": 3.0}],
+      "expect": {"fault": "ISO", "fault_ref": "fault_start", "fault_within_s": 3.0, "all_open_at_end": true}
+    },
+    {
+      "id": "HV04", "title": "Insulation degraded to 300 kohm: warning only, keep running",
+      "duration_s": 8.0, "commands": [{"t": 0.1, "cmd": "close"}],
+      "faults": [{"type": "iso_neg", "ohm": 300e3, "t_start": 3.0}],
+      "expect": {"no_faults": true, "iso_warning": true, "closed_at_end": true}
+    },
+    {
+      "id": "HV05", "title": "Normal shutdown: DC link discharged below 60 V",
+      "duration_s": 8.0, "commands": [{"t": 0.1, "cmd": "close"}, {"t": 3.0, "cmd": "open"}],
+      "expect": {"no_faults": true, "all_open_at_end": true, "link_below_v": {"v": 60.0, "within_s": 5.0}}
+    },
+    {
+      "id": "HV06", "title": "Welded main positive contactor detected at shutdown",
+      "duration_s": 6.0, "commands": [{"t": 0.1, "cmd": "close"}, {"t": 3.0, "cmd": "open"}],
+      "faults": [{"type": "weld_main_pos", "t_start": 2.0}],
+      "expect": {"fault": "WELD_POS", "fault_ref": "open", "fault_within_s": 1.0}
+    }
+  ]
+}

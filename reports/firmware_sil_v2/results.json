@@ -1,0 +1,324 @@
+{
+  "bms_config": {
+    "name": "v2_debounce_ircomp_firmware_sil",
+    "ov_v": 4.0,
+    "uv_v": 2.0,
+    "oc_discharge_a": 40.0,
+    "oc_charge_a": 20.0,
+    "ot_c": 50.0,
+    "ot_reset_hyst_c": 5.0,
+    "v_debounce_s": 0.5,
+    "i_debounce_s": 0.1,
+    "t_debounce_s": 1.0,
+    "sensor_debounce_s": 0.5,
+    "uv_ir_compensation": true,
+    "r0_est_ohm": 0.005,
+    "v_plausible_min_v": 0.5,
+    "v_plausible_max_v": 5.0,
+    "t_plausible_min_c": -40.0,
+    "t_plausible_max_c": 125.0,
+    "bal_delta_v": 0.01,
+    "bal_min_v": 3.0,
+    "bal_max_abs_current_a": 1.0,
+    "bal_current_a": 0.2,
+    "bal_filter_tau_s": 5.0
+  },
+  "results": [
+    {
+      "id": "TC01",
+      "title": "Nominal discharge and charge, no faults",
+      "passed": true,
+      "metrics": {},
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "no fault latched",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "check": "contactor closed for whole run",
+          "passed": true,
+          "detail": "closed"
+        }
+      ]
+    },
+    {
+      "id": "TC02",
+      "title": "Overcharge: 1C charge past full",
+      "passed": true,
+      "metrics": {
+        "response_s": 1.3,
+        "overshoot": 0.0015
+      },
+      "faults_latched": [
+        "OV"
+      ],
+      "checks": [
+        {
+          "check": "OV fault latched",
+          "passed": true,
+          "detail": "OV"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 328.0 s"
+        },
+        {
+          "check": "true value past limit by <= 0.01 at trip",
+          "passed": true,
+          "detail": "+0.0015"
+        }
+      ]
+    },
+    {
+      "id": "TC03",
+      "title": "Overdischarge: 1C discharge into empty",
+      "passed": true,
+      "metrics": {},
+      "faults_latched": [
+        "UV"
+      ],
+      "checks": [
+        {
+          "check": "UV fault latched",
+          "passed": true,
+          "detail": "UV"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 150.1 s"
+        },
+        {
+          "check": "tripped before hazard reached in plant",
+          "passed": true,
+          "detail": "hazard never reached"
+        }
+      ]
+    },
+    {
+      "id": "TC04",
+      "title": "3C pulse load at low charge: no nuisance undervoltage trip",
+      "passed": true,
+      "metrics": {},
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "no fault latched",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "check": "contactor closed for whole run",
+          "passed": true,
+          "detail": "closed"
+        }
+      ]
+    },
+    {
+      "id": "TC05",
+      "title": "Discharge overcurrent: 60 A step",
+      "passed": true,
+      "metrics": {
+        "response_s": 0.0
+      },
+      "faults_latched": [
+        "OC"
+      ],
+      "checks": [
+        {
+          "check": "OC fault latched",
+          "passed": true,
+          "detail": "OC"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 5.0 s"
+        },
+        {
+          "check": "contactor opened within 0.5 s of hazard",
+          "passed": true,
+          "detail": "+0.00 s"
+        }
+      ]
+    },
+    {
+      "id": "TC06",
+      "title": "Overtemperature: 15 W internal heating in cell 7",
+      "passed": true,
+      "metrics": {
+        "response_s": 4.7,
+        "overshoot": 0.0595
+      },
+      "faults_latched": [
+        "OT"
+      ],
+      "checks": [
+        {
+          "check": "OT fault latched",
+          "passed": true,
+          "detail": "OT"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 731.4 s"
+        },
+        {
+          "check": "true value past limit by <= 0.5 at trip",
+          "passed": true,
+          "detail": "+0.0595"
+        }
+      ]
+    },
+    {
+      "id": "TC07",
+      "title": "Open voltage-sense wire on cell 9 under load",
+      "passed": true,
+      "metrics": {
+        "response_s": 0.4
+      },
+      "faults_latched": [
+        "SENSOR_V"
+      ],
+      "checks": [
+        {
+          "check": "SENSOR_V fault latched",
+          "passed": true,
+          "detail": "SENSOR_V"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 5.4 s"
+        },
+        {
+          "check": "contactor opened within 1.0 s of hazard",
+          "passed": true,
+          "detail": "+0.40 s"
+        },
+        {
+          "check": "no other faults latched",
+          "passed": true,
+          "detail": "none"
+        }
+      ]
+    },
+    {
+      "id": "TC08",
+      "title": "Open thermistor on cell 4",
+      "passed": true,
+      "metrics": {
+        "response_s": 0.4
+      },
+      "faults_latched": [
+        "SENSOR_T"
+      ],
+      "checks": [
+        {
+          "check": "SENSOR_T fault latched",
+          "passed": true,
+          "detail": "SENSOR_T"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 5.4 s"
+        },
+        {
+          "check": "contactor opened within 1.0 s of hazard",
+          "passed": true,
+          "detail": "+0.40 s"
+        },
+        {
+          "check": "no other faults latched",
+          "passed": true,
+          "detail": "none"
+        }
+      ]
+    },
+    {
+      "id": "TC09",
+      "title": "Cell imbalance: cell 3 starts 3% SOC high, pack at rest",
+      "passed": true,
+      "metrics": {
+        "ocv_spread_start_mv": 39.0,
+        "ocv_spread_end_mv": 13.1
+      },
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "balancing only on 3",
+          "passed": true,
+          "detail": "cells 3"
+        },
+        {
+          "check": "cell OCV spread reduced by >= 50%",
+          "passed": true,
+          "detail": "39.0 -> 13.1 mV (66%)"
+        }
+      ]
+    },
+    {
+      "id": "TC10",
+      "title": "Single-sample 4.2 V glitch on cell 5 sense line: no trip",
+      "passed": true,
+      "metrics": {},
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "no fault latched",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "check": "contactor closed for whole run",
+          "passed": true,
+          "detail": "closed"
+        }
+      ]
+    },
+    {
+      "id": "TC11",
+      "title": "Fault latch: overtemperature stays latched until a valid reset",
+      "passed": true,
+      "metrics": {
+        "response_s": 6.6,
+        "overshoot": 0.4138
+      },
+      "faults_latched": [
+        "OT"
+      ],
+      "checks": [
+        {
+          "check": "OT fault latched",
+          "passed": true,
+          "detail": "OT"
+        },
+        {
+          "check": "contactor opened",
+          "passed": true,
+          "detail": "at 293.9 s"
+        },
+        {
+          "check": "true value past limit by <= 0.5 at trip",
+          "passed": true,
+          "detail": "+0.4138"
+        },
+        {
+          "check": "stays open through rejected reset at 800 s",
+          "passed": true,
+          "detail": "ok"
+        },
+        {
+          "check": "closes after reset at 1500 s",
+          "passed": true,
+          "detail": "ok"
+        }
+      ]
+    }
+  ]
+}

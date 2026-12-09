@@ -1,0 +1,6 @@
+{
+  "_note": "First HV controller: closes main+ at 90% of pack voltage, opens both main contactors together at shutdown (no weld check). Illustrative.",
+  "name": "hv_v1_baseline",
+  "precharge_close_ratio": 0.90,
+  "weld_check": false
+}

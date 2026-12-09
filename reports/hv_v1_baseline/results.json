@@ -1,0 +1,168 @@
+{
+  "hv_config": {
+    "name": "hv_v1_baseline",
+    "precharge_close_ratio": 0.9,
+    "precharge_timeout_s": 2.0,
+    "precharge_overlap_s": 0.05,
+    "iso_trip_ohm_per_v": 100.0,
+    "iso_warn_ohm_per_v": 500.0,
+    "iso_debounce_s": 1.0,
+    "weld_check": false,
+    "weld_check_delay_s": 0.5,
+    "weld_v_ratio": 0.5
+  },
+  "results": [
+    {
+      "id": "HV01",
+      "title": "Normal startup: precharge, then close main contactor",
+      "passed": false,
+      "metrics": {
+        "precharge_time_s": 0.466,
+        "inrush_a": 63.1
+      },
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "no HV fault latched",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "check": "main+ closed within 1.5 s of close command",
+          "passed": true,
+          "detail": "0.466 s"
+        },
+        {
+          "check": "inrush at main+ close <= 30.0 A",
+          "passed": false,
+          "detail": "63.1 A"
+        },
+        {
+          "check": "precharge relay open at end",
+          "passed": true,
+          "detail": "open"
+        },
+        {
+          "check": "main contactors closed at end",
+          "passed": true,
+          "detail": "closed"
+        }
+      ]
+    },
+    {
+      "id": "HV02",
+      "title": "Precharge into a shorted DC link (10 ohm)",
+      "passed": true,
+      "metrics": {
+        "detect_s": 2.001
+      },
+      "faults_latched": [
+        "PRECHARGE_FAIL"
+      ],
+      "checks": [
+        {
+          "check": "PRECHARGE_FAIL latched within 2.1 s",
+          "passed": true,
+          "detail": "2.001 s after close"
+        },
+        {
+          "check": "main+ never closed",
+          "passed": true,
+          "detail": "never closed"
+        },
+        {
+          "check": "all contactors open at end",
+          "passed": true,
+          "detail": "open"
+        }
+      ]
+    },
+    {
+      "id": "HV03",
+      "title": "Insulation fault: HV+ to chassis drops to 50 kohm while running",
+      "passed": true,
+      "metrics": {
+        "detect_s": 0.999
+      },
+      "faults_latched": [
+        "ISO"
+      ],
+      "checks": [
+        {
+          "check": "ISO latched within 3.0 s",
+          "passed": true,
+          "detail": "0.999 s after fault_start"
+        },
+        {
+          "check": "all contactors open at end",
+          "passed": true,
+          "detail": "open"
+        }
+      ]
+    },
+    {
+      "id": "HV04",
+      "title": "Insulation degraded to 300 kohm: warning only, keep running",
+      "passed": true,
+      "metrics": {},
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "no HV fault latched",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "check": "main contactors closed at end",
+          "passed": true,
+          "detail": "closed"
+        },
+        {
+          "check": "insulation warning raised",
+          "passed": true,
+          "detail": "True"
+        }
+      ]
+    },
+    {
+      "id": "HV05",
+      "title": "Normal shutdown: DC link discharged below 60 V",
+      "passed": true,
+      "metrics": {
+        "discharge_s": 0.596
+      },
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "no HV fault latched",
+          "passed": true,
+          "detail": "none"
+        },
+        {
+          "check": "all contactors open at end",
+          "passed": true,
+          "detail": "open"
+        },
+        {
+          "check": "DC link below 60.0 V within 5.0 s of open",
+          "passed": true,
+          "detail": "0.596 s"
+        }
+      ]
+    },
+    {
+      "id": "HV06",
+      "title": "Welded main positive contactor detected at shutdown",
+      "passed": false,
+      "metrics": {},
+      "faults_latched": [],
+      "checks": [
+        {
+          "check": "WELD_POS latched within 1.0 s",
+          "passed": false,
+          "detail": "never"
+        }
+      ]
+    }
+  ]
+}

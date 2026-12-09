@@ -11,3 +11,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
       - run: python -m bmstest run --bms-config configs/bms_v2.json --out ci_report --no-plots
+      - run: python -m bmstest hv --hv-config configs/hv_v2.json --out ci_hv --no-plots
+      - run: python -m bmstest sil --bms-config configs/bms_v2.json --out ci_sil --no-plots
+      - run: sudo apt-get update && sudo apt-get install -y gcc-avr avr-libc && sh firmware/avr_check/build.sh

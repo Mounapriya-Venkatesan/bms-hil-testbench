@@ -175,7 +175,9 @@ def evaluate(case: dict, log: dict, cfg: BMSConfig) -> dict:
             "checks": [{"check": c, "passed": ok, "detail": d} for c, ok, d in checks]}
 
 
-def run_suite(suite_path: str | Path, cfg: BMSConfig, dt: float = 0.1, only: list[str] | None = None) -> tuple[list[dict], dict]:
+def run_suite(suite_path: str | Path, cfg: BMSConfig, dt: float = 0.1, only: list[str] | None = None,
+              dut_factory=None) -> tuple[list[dict], dict]:
+    """dut_factory(cfg, n_cells) -> DeviceUnderTest; defaults to the in-process Python BMS."""
     suite = json.loads(Path(suite_path).read_text())
     plant_cfg = PlantConfig(**suite.get("plant", {}))
     sensor_cfg = SensorConfig(**suite.get("sensors", {}))
@@ -183,7 +185,10 @@ def run_suite(suite_path: str | Path, cfg: BMSConfig, dt: float = 0.1, only: lis
     for case in suite["cases"]:
         if only and case["id"] not in only:
             continue
-        log = run_case(case, SimDUT(cfg, plant_cfg.n_cells), plant_cfg, sensor_cfg, dt, cfg.bal_current_a)
+        dut = (dut_factory or SimDUT)(cfg, plant_cfg.n_cells)
+        log = run_case(case, dut, plant_cfg, sensor_cfg, dt, cfg.bal_current_a)
+        if hasattr(dut, "close"):
+            dut.close()
         results.append(evaluate(case, log, cfg))
         logs[case["id"]] = log
     return results, logs
