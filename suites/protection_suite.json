@@ -1,0 +1,332 @@
+{
+  "_note": "Functional test suite for a 16S pack of ILLUSTRATIVE sodium-ion cells (10 Ah, 1.5-3.95 V). Current > 0 is discharge. Times in seconds. Cell numbers are 1-based. Slowly rising hazards (OV, UV, OT) are judged by how far the TRUE value got past the limit when the contactor opened (V or C); step hazards (OC, sensor faults) by response time.",
+  "plant": {
+    "n_cells": 16,
+    "capacity_ah": 10.0,
+    "r0_ohm": 0.005,
+    "r1_ohm": 0.003,
+    "tau1_s": 30.0,
+    "seed": 1
+  },
+  "sensors": {
+    "v_noise_v": 0.002,
+    "v_lsb_v": 0.001,
+    "t_noise_c": 0.2,
+    "i_noise_a": 0.05,
+    "seed": 2
+  },
+  "cases": [
+    {
+      "id": "TC01",
+      "title": "Nominal discharge and charge, no faults",
+      "soc0": 0.5,
+      "duration_s": 1200,
+      "profile": [
+        {
+          "until_s": 600,
+          "current_a": 5.0
+        },
+        {
+          "until_s": 1200,
+          "current_a": -5.0
+        }
+      ],
+      "expect": {
+        "no_trip": true
+      }
+    },
+    {
+      "id": "TC02",
+      "title": "Overcharge: 1C charge past full",
+      "soc0": 0.9,
+      "duration_s": 400,
+      "profile": [
+        {
+          "until_s": 400,
+          "current_a": -10.0
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "OV",
+          "truth": "terminal_above_ov",
+          "max_overshoot": 0.01
+        }
+      }
+    },
+    {
+      "id": "TC03",
+      "title": "Overdischarge: 1C discharge into empty",
+      "soc0": 0.08,
+      "duration_s": 300,
+      "profile": [
+        {
+          "until_s": 300,
+          "current_a": 10.0
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "UV",
+          "truth": "ocv_below_uv",
+          "max_overshoot": 0.01
+        }
+      }
+    },
+    {
+      "id": "TC04",
+      "title": "3C pulse load at low charge: no nuisance undervoltage trip",
+      "soc0": 0.05,
+      "duration_s": 70,
+      "profile": [
+        {
+          "until_s": 10,
+          "current_a": 0.0
+        },
+        {
+          "until_s": 12,
+          "current_a": 30.0
+        },
+        {
+          "until_s": 20,
+          "current_a": 0.0
+        },
+        {
+          "until_s": 22,
+          "current_a": 30.0
+        },
+        {
+          "until_s": 30,
+          "current_a": 0.0
+        },
+        {
+          "until_s": 32,
+          "current_a": 30.0
+        },
+        {
+          "until_s": 40,
+          "current_a": 0.0
+        },
+        {
+          "until_s": 42,
+          "current_a": 30.0
+        },
+        {
+          "until_s": 50,
+          "current_a": 0.0
+        },
+        {
+          "until_s": 52,
+          "current_a": 30.0
+        },
+        {
+          "until_s": 60,
+          "current_a": 0.0
+        },
+        {
+          "until_s": 62,
+          "current_a": 30.0
+        }
+      ],
+      "expect": {
+        "no_trip": true
+      }
+    },
+    {
+      "id": "TC05",
+      "title": "Discharge overcurrent: 60 A step",
+      "soc0": 0.5,
+      "duration_s": 20,
+      "profile": [
+        {
+          "until_s": 5,
+          "current_a": 10.0
+        },
+        {
+          "until_s": 20,
+          "current_a": 60.0
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "OC",
+          "truth": "current_above_oc",
+          "max_response_s": 0.5
+        }
+      }
+    },
+    {
+      "id": "TC06",
+      "title": "Overtemperature: 15 W internal heating in cell 7",
+      "soc0": 0.5,
+      "duration_s": 1200,
+      "profile": [
+        {
+          "until_s": 1200,
+          "current_a": 0.0
+        }
+      ],
+      "faults": [
+        {
+          "type": "heat",
+          "cell": 7,
+          "t_start": 10,
+          "watts": 15
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "OT",
+          "truth": "temp_above_ot",
+          "max_overshoot": 0.5
+        }
+      }
+    },
+    {
+      "id": "TC07",
+      "title": "Open voltage-sense wire on cell 9 under load",
+      "soc0": 0.5,
+      "duration_s": 10,
+      "profile": [
+        {
+          "until_s": 10,
+          "current_a": 5.0
+        }
+      ],
+      "faults": [
+        {
+          "type": "v_sensor_open",
+          "cell": 9,
+          "t_start": 5
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "SENSOR_V",
+          "truth": "fault_start",
+          "max_response_s": 1.0,
+          "only": [
+            "SENSOR_V"
+          ]
+        }
+      }
+    },
+    {
+      "id": "TC08",
+      "title": "Open thermistor on cell 4",
+      "soc0": 0.5,
+      "duration_s": 10,
+      "profile": [
+        {
+          "until_s": 10,
+          "current_a": 5.0
+        }
+      ],
+      "faults": [
+        {
+          "type": "t_sensor_open",
+          "cell": 4,
+          "t_start": 5
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "SENSOR_T",
+          "truth": "fault_start",
+          "max_response_s": 1.0,
+          "only": [
+            "SENSOR_T"
+          ]
+        }
+      }
+    },
+    {
+      "id": "TC09",
+      "title": "Cell imbalance: cell 3 starts 3% SOC high, pack at rest",
+      "soc0": 0.7,
+      "soc_offsets": {
+        "3": 0.03
+      },
+      "duration_s": 3600,
+      "profile": [
+        {
+          "until_s": 3600,
+          "current_a": 0.0
+        }
+      ],
+      "expect": {
+        "balance": {
+          "cells": [
+            3
+          ],
+          "spread_reduction_min": 0.5
+        }
+      }
+    },
+    {
+      "id": "TC10",
+      "title": "Single-sample 4.2 V glitch on cell 5 sense line: no trip",
+      "soc0": 0.5,
+      "duration_s": 20,
+      "profile": [
+        {
+          "until_s": 20,
+          "current_a": 5.0
+        }
+      ],
+      "faults": [
+        {
+          "type": "v_glitch",
+          "cell": 5,
+          "t": 10.0,
+          "value": 4.2
+        }
+      ],
+      "expect": {
+        "no_trip": true
+      }
+    },
+    {
+      "id": "TC11",
+      "title": "Fault latch: overtemperature stays latched until a valid reset",
+      "soc0": 0.5,
+      "duration_s": 1600,
+      "profile": [
+        {
+          "until_s": 1600,
+          "current_a": 0.0
+        }
+      ],
+      "faults": [
+        {
+          "type": "heat",
+          "cell": 7,
+          "t_start": 10,
+          "t_end": 700,
+          "watts": 25
+        }
+      ],
+      "commands": [
+        {
+          "t": 800,
+          "cmd": "reset"
+        },
+        {
+          "t": 1500,
+          "cmd": "reset"
+        }
+      ],
+      "expect": {
+        "trip": {
+          "fault": "OT",
+          "truth": "temp_above_ot",
+          "max_overshoot": 0.5
+        },
+        "latch": {
+          "reset_rejected_at": 800,
+          "reset_accepted_at": 1500
+        }
+      }
+    }
+  ]
+}

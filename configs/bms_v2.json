@@ -1,0 +1,7 @@
+{
+  "_note": "Revised settings after v1 test findings: 500 ms voltage debounce, IR-compensated undervoltage compare. Illustrative values.",
+  "name": "v2_debounce_ircomp",
+  "v_debounce_s": 0.5,
+  "uv_ir_compensation": true,
+  "r0_est_ohm": 0.005
+}

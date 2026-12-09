@@ -1,0 +1,6 @@
+{
+  "_note": "Baseline protection settings: 50 ms voltage debounce, raw (uncompensated) undervoltage compare. Illustrative values.",
+  "name": "v1_baseline",
+  "v_debounce_s": 0.05,
+  "uv_ir_compensation": false
+}
